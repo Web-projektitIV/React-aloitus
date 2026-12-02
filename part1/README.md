@@ -1,274 +1,241 @@
-# React-opas: part1
+# React-opas
 
-Tämä opas selittää Reactin perusideat `part1`-projektin esimerkkien avulla. Projekti on JavaScriptillä tehty React-sovellus, jonka kehityspalvelimena ja bundlerina toimii Vite.
+Tämä opas esittelee Reactin keskeiset käsitteet ja niiden yhteydet. Se sopii
+yleiseksi johdatukseksi käyttöliittymien rakentamiseen eikä ole sidottu
+yksittäiseen sovellukseen, tiedostorakenteeseen tai palvelinteknologiaan.
 
-## 1. React ja Vite eri tehtävissä
+## 1. Reactin toimintaperiaate
 
-- **React** auttaa rakentamaan käyttöliittymän pienistä, uudelleenkäytettävistä komponenteista.
-- **Vite** käynnistää kehityspalvelimen, käsittelee JSX:n selaimelle sopivaksi JavaScriptiksi ja kokoaa sovelluksen julkaistavaksi.
-- Selain suorittaa lopulta JavaScriptiä, HTML:ää ja CSS:ää. JSX on JavaScriptiin kirjoitettavaa HTML:n kaltaista syntaksia, jonka Vite muuntaa.
+React on JavaScript-kirjasto käyttöliittymien rakentamiseen. Ohjelmoija kuvaa,
+mitä käyttöliittymän pitäisi näyttää nykyisten tietojen perusteella. React
+huolehtii siitä, että selaimen näyttämä näkymä päivittyy, kun nämä tiedot
+muuttuvat. Tätä lähestymistapaa kutsutaan deklaratiiviseksi.
 
-Käynnistä sovellus projektikansiosta:
+Selain suorittaa JavaScriptiä ja näyttää HTML-rakenteen sekä CSS-tyylit. JSX on
+JavaScriptissä käytettävä HTML:n kaltainen syntaksi, jonka kehitystyökalut
+muuntavat selaimen suoritettavaksi. Esimerkiksi Vite voi toimia kehityspalvelimena
+ja sovelluksen koontityökaluna; React itse ei määrää, mitä työkaluja projektissa
+käytetään.
 
-```sh
-npm install
-npm run dev
-```
+## 2. Komponentit ja JSX
 
-Muita hyödyllisiä komentoja:
+Komponentti on itsenäinen käyttöliittymän osa, kuten otsake, lomake, valikko tai
+yksittäinen listan alkio. Komponenteista voidaan rakentaa suurempia
+kokonaisuuksia. Selkeästi rajatut vastuut helpottavat sovelluksen lukemista,
+muokkaamista ja testaamista.
 
-```sh
-npm run lint
-npm run build
-npm run preview
-```
+Komponentti palauttaa JSX:ää eli kuvauksen näytettävästä sisällöstä. JSX:ssä
+voidaan yhdistää tavallista rakennetta, JavaScript-arvoja ja ehtoja. JSX:n
+attribuuttien nimet eivät aina ole samoja kuin HTML:ssä, ja komponentin nimi
+kirjoitetaan isolla alkukirjaimella, jotta se erottuu HTML-elementistä.
 
-`lint` tarkistaa koodia, `build` tuottaa julkaistavan version ja `preview` näyttää muodostetun tuotantoversion paikallisesti.
+### JSX:n erot HTML-syntaksiin
 
-## 2. Miten sovellus käynnistyy
+- **Osa attribuuttien nimistä poikkeaa HTML:stä.** Esimerkiksi `class` on
+  JSX:ssä `className` ja `for` on `htmlFor`. `aria-*`- ja `data-*`-attribuutit
+  säilyttävät HTML-muotonsa.
+- **Tapahtumien nimet ovat camelCase-muodossa**, ja arvoksi annetaan
+  tapahtumankäsittelijäfunktion viite, esimerkiksi `onClick={handleClick}`.
+- **JavaScript-lausekkeet merkitään aaltosulkeilla.** Aaltosulkeisiin voi
+  kirjoittaa arvoja, muuttujia ja lausekkeita, mutta ei suoraan
+  ohjausrakenteita, kuten `if`- tai `for`-lausetta. Ehtoihin voi käyttää
+  ehdollisia lausekkeita ja listojen muodostamiseen `map`-metodia.
+- **Elementit suljetaan aina.** Tyhjä elementti kirjoitetaan itseään sulkevana,
+  ja vierekkäiset JSX-elementit kootaan yhden juurielementin tai Fragmentin
+  sisään.
+- **Inline-tyyli annetaan JavaScript-oliona**, jonka CSS-ominaisuudet kirjoitetaan
+  yleensä camelCase-muodossa.
+- **JSX-komponenttien nimet alkavat isolla kirjaimella.** Pienellä alkavat
+  nimet tulkitaan HTML-elementeiksi.
+- **JSX-kommentit kirjoitetaan aaltosulkeiden sisään.** Listojen alkioille
+  annetaan lisäksi yleensä Reactin `key`-tunniste, joka auttaa Reactia
+  seuraamaan alkioiden muutoksia.
 
-Sovelluksen käynnistys kulkee näin:
-
-1. [index.html](./index.html) sisältää `<div id="root"></div>`-elementin.
-2. Se lataa [src/main.jsx](./src/main.jsx)-tiedoston.
-3. `createRoot(...).render(<App />)` liittää Reactin `root`-elementtiin ja näyttää `App`-komponentin.
-4. [src/App.jsx](./src/App.jsx) kokoaa sovelluksen muut komponentit.
-
-`main.jsx` on React-sovelluksen aloituspiste. `index.html` antaa Reactille tyhjän juurielementin; Reactin komponentit muodostavat sen sisällön.
-
-## 3. Komponentit ja JSX
-
-React-komponentti on tavallinen JavaScript-funktio, joka palauttaa käyttöliittymän osan. Komponentin nimi kirjoitetaan isolla alkukirjaimella:
-
-```jsx
-function Hello({ etunimi, sukunimi }) {
-  return <h1>Hello {etunimi} {sukunimi}!</h1>
-}
-```
-
-Komponenttia käytetään JSX:ssä HTML-elementin näköisesti:
-
-```jsx
-<Hello etunimi="Pekka" sukunimi="Pouta" />
-```
-
-JSX:n perusasioita:
-
-- JavaScript-arvo lisätään aaltosulkeilla: `{etunimi}`.
-- JSX:ssä CSS-luokan attribuutti on `className`, ei `class`.
-- `<label>`-elementin `for`-attribuutti on JSX:ssä `htmlFor`.
-- Komponentti palauttaa yhden juurielementin. Useita vierekkäisiä elementtejä voi ympäröidä esimerkiksi tyhjällä fragmentilla `<>...</>`.
-
-`App` kokoaa käyttöliittymän alikomponenteista:
+Esimerkiksi sama JSX-elementti voi sisältää tavallista HTML-rakennetta,
+JavaScript-arvoja ja tapahtumakäsittelijän:
 
 ```jsx
-<>
-  <Hello etunimi={etuNimi} sukunimi={sukuNimi} />
-  <Counter />
-  <Notes notes={notes} />
-  <Footer />
-</>
+<label htmlFor="email">Sähköposti</label>
+<input id="email" className="text-input" onChange={handleChange} />
 ```
 
-Tällä tavalla sovellus jaetaan osiin, joita voi lukea, kehittää ja testata erikseen.
+## 3. Propsit ja yksisuuntainen tiedonkulku
 
-## 4. Props: tietoa komponentilta toiselle
+Propsit ovat komponentille annettavia syötteitä. Ylempi komponentti voi antaa
+alemmalle tietoja tai toimintoja. Props-arvot ovat vastaanottavalle
+komponentille syötteitä, eikä niitä pidä muuttaa suoraan.
 
-**Propsit** ovat komponentille annettavia syötteitä. `App` antaa muistiinpanot `Notes`-komponentille:
+Reactin tiedonkulku on tavallisesti yksisuuntaista: tieto kulkee
+komponenttipuussa ylhäältä alaspäin. Tämä tekee tiedon omistajasta ja
+alkuperästä helpommin seurattavan.
 
-```jsx
-<Notes notes={notes} />
-```
+Yksisuuntaisuus ei estä vuorovaikutusta. Tyypillinen tapahtumaketju on:
 
-`Notes` vastaanottaa ne `props`-olion kautta:
+1. Käyttäjä toimii, esimerkiksi painaa painiketta tai lähettää lomakkeen.
+2. Tapahtumankäsittelijä reagoi toimintaan.
+3. Tiedon omistava komponentti päivittää tilaansa.
+4. React muodostaa näkymän uudelleen ja välittää päivitetyn tiedon alaspäin.
+5. Käyttöliittymä näyttää uuden tilan.
 
-```jsx
-export const Notes = (props) => {
-  const [notes, setNotes] = useState(props.notes)
-}
-```
+Jos tapahtuma tapahtuu alikomponentissa mutta tieto kuuluu ylemmälle
+komponentille, ylempi voi antaa alikomponentille toiminnon propseina.
+Alikomponentti kutsuu toimintoa tapahtuman yhteydessä; varsinainen tila
+päivitetään edelleen sen omistavassa komponentissa.
 
-Komponentti voi ottaa yksittäiset propsit myös suoraan parametrina:
+## 4. Tila ja tilamuuttujat
 
-```jsx
-const Note = ({ note }) => <li>{note.content}</li>
-```
+Tila eli state on komponentin muistissa säilyvää muuttuvaa tietoa. Sitä voi
+ajatella tilamuuttujina: kukin tilamuuttuja kuvaa yhtä käyttöliittymän kannalta
+olennaista asiaa, kuten valittua välilehteä, lomakearvoa, tietolistaa tai
+virheilmoitusta. Tila pidetään erillään, kun tiedot voivat muuttua itsenäisesti.
 
-Propsit kulkevat yleensä ylhäältä alas: ylempi komponentti antaa tietoa alemmalle. Props-arvoja ei pidä muuttaa komponentin sisällä; paikallisesti muuttuva tieto kuuluu yleensä tilaan.
+Reactin `useState` luo tilamuuttujan ja siihen liittyvän päivitystoiminnon.
+Päivitystoiminnon kutsuminen pyytää Reactia tallentamaan uuden arvon ja
+renderöimään komponentin uudelleen. Tavallinen JavaScript-muuttuja ei säily
+arvoaan renderöintien yli eikä käynnistä päivitystä.
 
-Tätä kutsutaan yksisuuntaiseksi tiedonkuluksi. Tieto kulkee komponenttipuussa omistavalta komponentilta alikomponenteille, ei automaattisesti molempiin suuntiin. Tämä tekee sovelluksesta ennakoitavamman: kun näkymässä näkyy väärä arvo, voit seurata, mistä tieto tulee.
+Tilan päivityksessä vanhaa taulukkoa tai oliota ei yleensä muuteta suoraan.
+Sen sijaan luodaan uusi arvo. Jos uusi arvo riippuu edellisestä tilasta, päivitys
+on hyvä laskea päivitystoiminnon saamasta ajantasaisesta arvosta. Tämä vähentää
+vanhentuneeseen tilaan liittyviä ongelmia.
 
-Yksisuuntaisuus ei estä vuorovaikutusta. Käyttäjä toimii tavallisesti näin:
+Tila kuuluu komponentille, joka vastaa kyseisestä tiedosta. Jos useampi
+komponentti tarvitsee saman tilan, sen voi siirtää niiden yhteiseen ylempään
+komponenttiin ja antaa tarvittavat arvot sekä päivitystoiminnot propseina.
 
-1. Käyttäjä tekee jotakin, esimerkiksi kirjoittaa kenttään tai painaa painiketta.
-2. Tapahtumankäsittelijä reagoi tapahtumaan.
-3. Tapahtumankäsittelijä pyytää tilan omistavaa komponenttia päivittämään tietoa.
-4. React renderöi komponentin uudelleen ja välittää uuden tiedon alikomponenteille.
-5. Näkymä päivittyy uuden tilan mukaiseksi.
+## 5. Renderöinti ja näkymän päivittyminen
 
-Jos tapahtuma tapahtuu alikomponentissa mutta tieto kuuluu ylemmälle komponentille, ylempi komponentti voi antaa alikomponentille toiminnon propseina. Alikomponentti kutsuu toimintoa tapahtuman yhteydessä; näin muutos kulkee hallitusti takaisin tiedon omistajalle, vaikka itse tieto kulkee edelleen alaspäin.
+Renderöinti tarkoittaa, että React suorittaa komponentit nykyisten propsien ja
+tilan perusteella ja laskee uuden käyttöliittymäkuvauksen. Se ei tarkoita, että
+koko sivu ladattaisiin uudelleen. React päivittää selaimessa tarvittavat
+näkymän osat.
 
-## 5. State: käyttöliittymän muuttuva tila
+Käyttöliittymän voi ymmärtää nykyisen tilan kuvana: samalla tilalla ja samoilla
+propseilla komponentin pitäisi kuvata sama näkymä. Siksi renderöinnin aikana
+vältetään sivuvaikutuksia, kuten ajastimien käynnistämistä tai verkkopyyntöjä.
 
-Tila on komponentin muistissa säilyvää muuttuvaa tietoa. Sitä voi havainnollistaa **tilamuuttujina**: jokainen tilamuuttuja kuvaa jotakin käyttöliittymän kannalta olennaista asiaa, kuten muistiinpanolistaa, lomakekentän arvoa tai ilmoitusviestiä. Esimerkiksi Notes-komponentissa `notes` ja `alertMessage` ovat eri tilamuuttujia, koska ne kuvaavat eri asioita ja voivat muuttua toisistaan riippumatta.
+## 6. Listat ja avaimet
 
-Reactin `useState` luo tilamuuttujan ja siihen liittyvän päivitystoiminnon:
+Toistuvia tietoja näytetään usein muodostamalla jokaisesta listan alkiosta
+oma käyttöliittymäosa. React tarvitsee tällaisille alkioille vakaat ja
+sisarusten kesken yksilölliset avaimet. Avain auttaa Reactia tunnistamaan, mikä
+alkio lisättiin, poistettiin tai muuttui.
 
-```jsx
-const [notes, setNotes] = useState(props.notes)
-```
+Avaimen tulisi perustua alkion pysyvään tunnisteeseen. Listan järjestysnumero
+ei yleensä ole sopiva tunniste, jos alkioita voidaan poistaa, järjestää tai
+lisätä keskelle listaa. Listan merkit, sisennykset ja ulkoasu määräytyvät lisäksi
+HTML-rakenteen ja CSS:n perusteella.
 
-- `notes` on tämän renderöinnin nykyinen arvo.
-- `setNotes` pyytää Reactia päivittämään arvon ja renderöimään komponentin uudelleen.
-- `useState(props.notes)` käyttää propseista saatua arvoa alkuarvona. Se ei automaattisesti seuraa myöhempiä `props.notes`-muutoksia.
+## 7. Tapahtumat ja lomakkeet
 
-Tilamuuttujaa ei päivitetä sijoittamalla sille uusi arvo suoraan. Sen sijaan käytetään Reactin tarjoamaa päivitystoimintoa. Päivitys kertoo Reactille, että komponentin näkymä saattaa muuttua. Tavallinen JavaScript-muuttuja ei ole tilamuuttuja: sen arvon vaihtuminen ei itsessään säily renderöintien yli eikä käske Reactia päivittämään näkymää.
+Tapahtumia ovat esimerkiksi napsautukset, näppäimistön syöte ja lomakkeen
+lähettäminen. Tapahtumankäsittelijä suorittaa tapahtumaan liittyvän toiminnan.
+Lomakkeen lähetyksessä selaimen oletustoiminto voidaan estää, jos sovellus
+käsittelee tiedot itse eikä halua sivun latautuvan uudelleen.
 
-Muistiinpano lisätään luomalla uusi taulukko:
+Syötekenttä voi olla hallittu tai hallitsematon:
 
-```jsx
-setNotes(notes.concat(noteObject))
-```
+- **Hallitsemattomassa kentässä** selain ylläpitää arvoa. Sovellus voi lukea
+  arvon esimerkiksi lomakkeen lähetyksen yhteydessä.
+- **Hallitussa kentässä** Reactin tila sisältää arvon. Käyttäjän syöte päivittää
+  tilaa, jolloin käyttöliittymä voi reagoida kirjoittamiseen heti.
 
-React-tilaa päivittäessä tilamuuttujaa ei muuteta suoraan esimerkiksi `notes.push(...)`-kutsulla. Uuden taulukon luominen tekee muutoksen Reactille selkeästi havaittavaksi.
+Valitse tapa tarpeen mukaan. Jos arvoa tarvitaan vasta lähetyksessä,
+hallitsematon kenttä voi olla yksinkertaisempi. Jos arvoa validoidaan tai
+käytetään kirjoittamisen aikana, hallittu kenttä voi sopia paremmin.
 
-Jokainen tilapäivitys käynnistää kyseisen komponentin uuden renderöinnin. Renderöinti tarkoittaa, että React laskee komponentin palauttaman käyttöliittymän uudelleen; se ei tarkoita, että koko sivu piirrettäisiin aina kokonaan uudestaan.
+Käyttäjän syötteet kannattaa tarkistaa ennen käsittelyä. Virheviestin tulee
+kertoa selkeästi, mikä meni pieleen ja miten käyttäjä voi jatkaa.
 
-Vuorovaikutuksen voi siis ajatella tilamuuttujan muutoksena ja siitä seuraavana näkymän päivityksenä. Esimerkiksi muistiinpanon lisääminen muuttaa `notes`-tilamuuttujaa. Kaksoiskappaleen havaitseminen taas muuttaa `alertMessage`-tilamuuttujaa, jolloin ilmoitus tulee näkyviin. Käyttäjän toiminta käynnistää muutoksen, mutta Reactin näkymä muodostetaan aina nykyisestä tilasta ja komponenteille annetuista propseista.
+## 8. Palvelinpyynnöt ja ulkoiset järjestelmät
 
-## 6. Taulukot ja listat
+Sovellus voi hakea ja tallentaa tietoa HTTP-rajapinnan kautta. Pyyntöihin voi
+käyttää esimerkiksi selaimen `fetch`-toimintoa tai Axios-kirjastoa. Palvelimen
+vastaus päivitetään Reactin tilaan, jos sen pitää näkyä käyttöliittymässä.
 
-`Notes` muodostaa listan taulukon `map`-metodilla:
+Pyynnön ajankohta riippuu sen tarkoituksesta:
 
-```jsx
-<ol>
-  {notes.map(note =>
-    <Note key={note.id} note={note} />
-  )}
-</ol>
-```
+- Käyttöliittymän alustuksessa tarvittavan tiedon haku voidaan tehdä efektissä.
+- Käyttäjän toiminnasta seuraava tallennuspyyntö tehdään tavallisesti
+  tapahtumankäsittelijässä.
+- Tallennuksen jälkeen sovellus voi käyttää palvelimen palauttamaa tietuetta
+  tai hakea ajantasaisen listan uudelleen palvelimelta.
 
-- `map` käsittelee jokaisen taulukon alkion ja palauttaa sitä vastaavan React-elementin.
-- `key` on vakaa tunniste, jonka avulla React erottaa listan alkiot toisistaan muutosten yhteydessä. Avaimen tulee olla sisarusten kesken yksilöllinen.
-- `<ol>` näyttää järjestetyn listan numerot ja `<ul>` järjestämättömän listan merkit, ellei CSS muuta niiden listatyyliä.
+Verkkopyyntö voi epäonnistua. Sovelluksen tulee käsitellä virhe ja kertoa
+käyttäjälle, onnistuiko tallennus tai tiedon lataaminen. Latauksen epäonnistuessa
+käyttöliittymässä voidaan näyttää virheen lisäksi esimerkiksi uudelleenyrityksen
+mahdollisuus.
 
-`Note` näyttää yhden muistiinpanon sisällön. Tällainen yhden alkion komponentti on hyödyllinen, kun sisältöä halutaan myöhemmin laajentaa (esimerkiksi tärkeystiedolla tai poistopainikkeella).
+Tapahtumaolio kuvaa tapahtuman käsittelyä. `currentTarget` viittaa siihen
+elementtiin, johon käsittelijä on liitetty. Jos elementtiä tarvitaan
+asynkronisen toiminnon jälkeen, viittaus kannattaa ottaa talteen ennen
+odottamista, sillä käsittelijän päätyttyä `currentTarget` ei ole enää käytettävissä.
 
-## 7. Lomaketapahtumat ja uuden muistiinpanon lisääminen
+## 9. Efektit ja siivous
 
-Lomake käsittelee lähetyksen `onSubmit`-tapahtumalla. `preventDefault()` estää selaimen oletustoiminnon, joka muuten lataisi sivun uudelleen:
+Reactin efektiä käytetään, kun komponentin pitää synkronoida toimintaansa
+Reactin ulkopuolisen järjestelmän kanssa. Tällaisia tilanteita ovat esimerkiksi
+verkkoyhteyden avaaminen, selaimen tapahtumakuuntelija tai ajastin.
 
-```jsx
-const addNote = (event) => {
-  event.preventDefault()
-  const newNote = new FormData(event.currentTarget).get('content')
-}
-```
+Efekti määrittelee myös, milloin synkronointi tarvitaan. Jos efekti luo
+ajastimen tai tapahtumakuuntelijan, se tulee siivota, kun toiminto ei ole enää
+tarpeellinen tai komponentti poistuu. Näin vältetään päällekkäiset ajastimet,
+ylimääräiset kuuntelijat ja tarpeettomat pyynnöt.
 
-Syötekentällä on `name="content"`, joten `FormData` löytää sen nimellä `content`. `event.currentTarget` viittaa siihen elementtiin, johon käsittelijä on kiinnitetty — tässä lomakkeeseen.
+Kaikki asynkroninen toiminta ei kuulu efektiin. Käyttäjän käynnistämä toiminto,
+kuten tallennus painikkeen painamisen jälkeen, kuuluu yleensä kyseisen
+tapahtuman käsittelijään.
 
-Projektin kenttä on **hallitsematon**: selain säilyttää kirjoitetun arvon kentässä, eikä Reactin tilaa päivitetä jokaisella kirjaimella. Arvo luetaan vasta lomaketta lähetettäessä. Onnistuneen lisäyksen jälkeen `event.currentTarget.reset()` tyhjentää kentän.
+## 10. Moduulit ja sovelluksen rakenne
 
-Toinen vaihtoehto on hallittu kenttä, jonka arvo säilytetään Reactin tilassa:
+Moduulit jakavat sovelluksen osiin. Moduuli voi tuoda käyttöön toisen moduulin
+komponentteja tai apufunktioita ja viedä omia toimintojaan muiden käytettäväksi.
+Selkeä rakenne helpottaa vastuiden ja riippuvuuksien ymmärtämistä.
 
-```jsx
-const [newNote, setNewNote] = useState('')
+Vältä kehämäisiä riippuvuuksia, joissa kaksi moduulia tuo toisensa käyttöön.
+Jaetun tiedon tai vakioiden sijoittaminen erilliseen moduuliin voi tehdä
+riippuvuuksista selkeämpiä. Muuttuvan käyttöliittymätiedon omistajuus kannattaa
+sen sijaan ilmaista tilan ja propsien avulla, ei globaalilla muuttujalla.
 
-<input
-  value={newNote}
-  onChange={event => setNewNote(event.target.value)}
-/>
-```
+## 11. CSS, responsiivisuus ja saavutettavuus
 
-Hallittu kenttä on hyödyllinen, kun käyttöliittymän pitää reagoida kirjoittamiseen heti, esimerkiksi reaaliaikaisessa validoinnissa. Pelkkää lähettämistä varten hallitsematon kenttä ja `FormData` ovat yksinkertaisia.
+CSS määrittää käyttöliittymän ulkoasun ja asettelun. React kuvaa sisällön ja
+tilan; CSS vastaa niiden visuaalisesta esityksestä.
 
-## 8. Kaksoiskappaleiden tarkistus ja dialogi
+Mobile-first-tyylityksessä perustyylit suunnitellaan kapealle näytölle ja
+leveämmille näytöille lisätään tarvittavat muutokset. Väriteemat voidaan
+mukauttaa esimerkiksi käyttäjän järjestelmäasetuksen mukaan, mutta tekstin ja
+taustan riittävä kontrasti on säilytettävä.
 
-Ennen lisäystä `Notes` tarkistaa, löytyykö sama sisältö jo listasta:
+Saavutettavuudessa käytetään tarkoitukseen sopivia HTML-elementtejä,
+lomakekentille näkyviä nimiä sekä näppäimistöllä toimivia painikkeita ja
+linkkejä. Fokus tulee olla havaittavissa, eikä virhettä ilmaista pelkällä
+värillä. Dynaamiset päivitykset ja virheviestit kannattaa tehdä ymmärrettäviksi
+myös aputeknologioille.
 
-```jsx
-if (notes.some(note => note.content === newNote)) {
-  setAlertMessage('Tämä muistiinpano on jo listassa.')
-  return
-}
-```
+## 12. Virheiden selvittäminen
 
-`some` palauttaa `true`, jos vähintään yksi alkio täyttää ehdon. Vertailu on tarkka ja kirjainkoon huomioiva: esimerkiksi `React` ja `react` lasketaan eri sisällöiksi.
+Kun toiminta ei vastaa odotuksia:
 
-Ilmoitus näytetään ehdollisesti, kun `alertMessage` ei ole tyhjä. `Alert`-komponentissa käytetään HTML:n `<dialog open>`-elementtiä. `open` näyttää dialogin ei-modaalisena: muu sivu jää käytettäväksi. Suljettava lomake (`<form method="dialog">`) sulkee dialogin, ja `onClose` tyhjentää ilmoitustilan.
+1. Tarkista selaimen konsolin ensimmäinen sovellukseen liittyvä virhe.
+2. Selvitä, mistä props tai tilamuuttuja saa arvonsa.
+3. Varmista, että tila päivitetään Reactin päivitystoiminnolla.
+4. Tarkista verkkopyynnön tulos ja käsittele epäonnistuminen näkyvästi.
+5. Testaa sekä tavallinen käyttötilanne että reunatapaukset, kuten tyhjä tai
+   virheellinen syöte.
+6. Suorita projektin lint-, testaus- ja koontikomennot, jos ne ovat käytössä.
 
-## 9. Komponenttien väliset moduulit
+## Keskeiset käsitteet
 
-JavaScript-moduuli voi tuoda ja viedä komponentteja tai arvoja:
-
-```jsx
-import Counter from './Counter.jsx'
-export { Hello }
-export default function App() { /* ... */ }
-```
-
-- `export default` merkitsee moduulin oletusviennin; sen voi tuoda millä tahansa nimellä.
-- Nimetyssä viennissä (`export { Hello }`) tuonnissa käytetään aaltosulkeita.
-
-Projektin `Notes.jsx` tuo tällä hetkellä `globaalimuuttuja`-arvon `App.jsx`-tiedostosta, samalla kun `App.jsx` tuo `Notes`-komponentin. Tämä muodostaa moduulien välisen kehän. Esimerkki toimii, mutta parempi rakenne on siirtää jaettu arvo omaan moduuliin tai välittää tarvittava tieto propseina.
-
-## 10. CSS ja mobiili ensin
-
-`main.jsx` tuo [src/index.css](./src/index.css)-tiedoston ja `App.jsx` tuo [src/App.css](./src/App.css)-tiedoston.
-
-Tyylit on järjestetty mobile-first-periaatteella:
-
-- Perustyylit kuvaavat kapeaa näyttöä.
-- `@media (min-width: 1025px)` lisää leveämmän näytön asettelun.
-- `@media (prefers-color-scheme: dark)` vaihtaa värejä, jos käyttäjä on valinnut laitteellaan tumman teeman.
-
-Esimerkiksi `#next-steps` on pienellä näytöllä pystysuuntainen ja leveällä näytöllä vaakasuuntainen.
-
-## 11. Ajastin ja sivuvaikutukset
-
-[src/Counter.jsx](./src/Counter.jsx) näyttää `useState`-tilan päivittymisen. Nykyisessä esimerkissä `setTimeout` käynnistetään komponentin rungossa. Koska komponentin runko suoritetaan jokaisella renderöinnillä, uusi ajastus käynnistyy aina uudestaan.
-
-Ajastimet ja muut renderöinnin ulkopuoliset sivuvaikutukset kuuluvat tavallisesti `useEffect`-hookiin. Esimerkiksi:
-
-```jsx
-import { useEffect, useState } from 'react'
-
-const Counter = () => {
-  const [counter, setCounter] = useState(0)
-
-  useEffect(() => {
-    const timerId = window.setInterval(() => {
-      setCounter(current => current + 1)
-    }, 1000)
-
-    return () => window.clearInterval(timerId)
-  }, [])
-
-  return <div>Laskuri: {counter}</div>
-}
-```
-
-Tyhjällä riippuvuuslistalla `[]` vaikutus käynnistyy komponentin kiinnittyessä. Siivousfunktio pysäyttää ajastimen, kun komponentti poistuu.
-
-## 12. Harjoittele
-
-Kokeile muuttaa sovellusta ja tarkkaile, miten komponentit, propsit ja tila toimivat:
-
-1. Lisää `Note`-komponenttiin muistiinpanon `important`-arvo.
-2. Lisää tärkeille muistiinpanoille eri CSS-luokka.
-3. Muuta kaksoiskappalevertailu kirjainkoosta riippumattomaksi.
-4. Lisää muistiinpanolle poistopainike ja päivitä lista `filter`-metodilla.
-5. Siirrä `notes`-alkutiedot omaan moduuliin.
-6. Kokeile hallittua lomakekenttää ja vertaa sitä `FormData`-ratkaisuun.
-
-## Projektin tiedostot
-
-| Tiedosto | Tarkoitus |
+| Käsite | Merkitys |
 | --- | --- |
-| [index.html](./index.html) | HTML-runko ja Reactin juurielementti |
-| [src/main.jsx](./src/main.jsx) | Reactin käynnistys |
-| [src/App.jsx](./src/App.jsx) | Sovelluksen pääkomponentti ja datan alustus |
-| [src/Notes.jsx](./src/Notes.jsx) | Muistiinpanolista, lomake ja kaksoiskappaleiden ilmoitus |
-| [src/Counter.jsx](./src/Counter.jsx) | Tilan ja ajastimen esimerkki |
-| [src/index.css](./src/index.css) | Globaalit ja responsiiviset tyylit |
-| [src/App.css](./src/App.css) | Sovelluksen osien tyylit |
+| Komponentti | Uudelleenkäytettävä käyttöliittymän osa. |
+| JSX | JavaScriptissä käytettävä HTML:n kaltainen käyttöliittymän kuvaustapa. |
+| Propsit | Komponentille annetut syötteet ja toiminnot. |
+| Tila (state) | Komponentin muuttuva tieto, jonka päivitys voi muuttaa näkymää. |
+| Renderöinti | Käyttöliittymäkuvauksen muodostaminen nykyisillä tiedoilla. |
+| Tapahtuma | Käyttäjän tai selaimen toiminto, johon sovellus voi reagoida. |
+| Avain (key) | Listan alkion vakaa tunniste, jonka avulla React seuraa alkioita. |
+| Sivuvaikutus | Renderöinnin ulkopuolinen synkronointi, kuten ajastin tai verkkopyyntö. |
+| DOM | Selaimen muistissa oleva dokumentin rakenne. |
+| Responsiivisuus | Käyttöliittymän mukautuminen eri näyttöihin ja käyttötilanteisiin. |

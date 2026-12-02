@@ -1,17 +1,22 @@
 import axios from 'axios'
 import url from './constants.js'
-import { useState } from 'react'
-import { globaalimuuttuja } from './App.jsx'
+import { useState,useEffect } from 'react'
+//import { globaalimuuttuja } from './App.jsx'
+
+const fetchNotes = async () => {
+  const response = await axios.get(url)
+  return response.data
+}
 
 const Note = ({ note }) => {
-  console.log('Note renderöityy', note)
+  //console.log('Note renderöityy', note)
   return (
     <li>{note.content}</li>
   )
 }
 
 const Alert = ({ message, onClose }) => {
-  console.log('Alert renderöityy', message)
+  //console.log('Alert renderöityy', message)
   return (
     <dialog open onClose={onClose} style={{color: 'red'}}>
       {message}
@@ -22,13 +27,24 @@ const Alert = ({ message, onClose }) => {
   )
 }
 
-export const Notes = ({ notes, setNotes }) => {
-  console.log('Notes renderöityy', notes)
-  console.log('Globaali muuttuja: ', globaalimuuttuja)
+export const Notes = () => {
   const [alertMessage, setAlertMessage] = useState('')
-  console.log('Notes:', notes)
+  const [notes, setNotes] = useState([])
+  console.log('Notes renderöityy', notes)
 
-  const addNote = (event) => {
+  useEffect(() => {
+    console.log('useEffect')
+    fetchNotes()
+      .then(setNotes)
+      .catch(error => {
+        console.error('Muistiinpanojen lataaminen epäonnistui', error)
+        setAlertMessage('Muistiinpanojen lataaminen palvelimelta epäonnistui.')
+      })
+  }, [])
+
+
+
+  const addNote = async (event) => {
     event.preventDefault()
     console.log('button clicked', event.target)
     const newNote = new FormData(event.currentTarget).get('content')
@@ -40,15 +56,24 @@ export const Notes = ({ notes, setNotes }) => {
     const noteObject = {
       content: newNote,
       important: Math.random() > 0.5,
-      id: String(notes.length + 1),
     }
     const form = event.currentTarget
-    axios.post(url, noteObject).then(response => {
-      console.log('response.data', response.data)
-      setNotes(notes.concat(noteObject))
-      form.reset()
-    })
-  
+    try {
+      await axios.post(url, noteObject)
+      } 
+    catch (error) {
+      console.error('Muistiinpanon tallennus epäonnistui', error)
+      setAlertMessage('Muistiinpanon tallennus palvelimelle epäonnistui.')
+      return
+    }
+    form.reset()
+    try {
+      setNotes(await fetchNotes())
+      } 
+    catch (error) {
+      console.error('Muistiinpanolistan päivitys epäonnistui', error)
+      setAlertMessage('Muistiinpano tallennettiin, mutta listan päivitys epäonnistui.')
+    }
   }
 
   return (
