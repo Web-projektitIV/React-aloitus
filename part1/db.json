@@ -1,0 +1,35 @@
+{
+  "notes": [
+    {
+      "id": "1",
+      "content": "HTML on helppoa",
+      "important": true
+    },
+    {
+      "id": "2",
+      "content": "Selain pystyy suorittamaan vain javascriptiä",
+      "important": false
+    },
+    {
+      "id": "3",
+      "content": "HTTP-protokollan tärkeimmät metodit ovat GET ja POST",
+      "important": true
+    },
+    {
+      "content": "uusi",
+      "important": true,
+      "id": "CuWHMxa-ahc"
+    },
+    {
+      "content": "uusi 3",
+      "important": true,
+      "id": "DzaL4Mft_JE"
+    },
+    {
+      "content": "uusi 4",
+      "important": false,
+      "id": "YaEjwBmH3ZQ"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
